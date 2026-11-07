@@ -113,6 +113,8 @@ body {
 
 .form-control.error {
     border-color: #f44336;
+    width: 100%;
+    height: 48px;
 }
 
 .form-control.success {
