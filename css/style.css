@@ -80,11 +80,12 @@ body {
 
 #loginForm {
     height: auto;
+    padding-bottom: 24px;
 }
 
 .form-group {
-    margin-bottom: 1.5rem;
     width: 100%;
+    padding-bottom: 8px;
 }
 
 .form-group label {
@@ -186,7 +187,7 @@ body {
     padding-right: 45px;
 }
 
-.login-button {
+.login-button, .reg-button {
     width: 100%;
     height: 48px;
     margin-top: 10px;
@@ -201,18 +202,36 @@ body {
     transition: background-color 0.2s;
 }
 
-.login-button:hover:not(:disabled) {
+.login-button:hover:not(:disabled), .reg-button:hover:not(:disabled) {
     background-color: #1976D2;
 }
 
-.login-button:disabled {
+.login-button:disabled, .reg-button:disabled {
     background-color: #90CAF9;
     cursor: not-allowed;
 }
 
+.login-bottom-wrapper {
+    text-align: center;
+}
+
+.to-register {
+    display: block;
+    margin: 0 auto;
+    margin-top: 10px;
+    font-size: 1rem;
+    color: #2196F3;
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+.to-register:hover {
+    color: #974390;
+}
+
 .status-message {
     text-align: center;
-    margin: 1rem 0;
+    margin: 0.5rem 0;
     min-height: 1.2rem;
     font-size: 0.9rem;
 }

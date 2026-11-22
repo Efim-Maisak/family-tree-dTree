@@ -25,7 +25,7 @@
                     </div>
                     <h1 class="app-title">Генеалогическое древо</h1>
                 </div>
-                <form id="loginForm" >
+                <form id="loginForm" class="show">
                     <div class="form-group">
                         <label for="email">Электронная почта</label>
                         <input type="email" id="email" class="form-control" placeholder="Введите ваш email" autocomplete="email">
@@ -48,6 +48,10 @@
                     <div id="loginStatus" class="status-message"></div>
                     <button type="submit" class="login-button" id="loginButton" disabled>Войти</button>
                 </form>
+                <div id="registrationContainer" class="hide"></div>
+                <div class="login-bottom-wrapper">
+                    <a class="to-register" id="toRegister">Зарегистрироваться</a>
+                </div>
             </div>
         </div>
         <!-- Верхняя панель -->
