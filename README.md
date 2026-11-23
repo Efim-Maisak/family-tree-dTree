@@ -319,7 +319,7 @@
         "id": "_pb_users_auth_",
         "listRule": null,
         "viewRule": null,
-        "createRule": null,
+        "createRule": "",
         "updateRule": null,
         "deleteRule": null,
         "name": "users",
@@ -484,7 +484,7 @@
             "CREATE UNIQUE INDEX `__pb_users_auth__tokenKey_idx` ON `users` (`tokenKey`)"
         ],
         "system": false,
-        "authRule": "",
+        "authRule": "verified = true",
         "manageRule": null,
         "authAlert": {
             "enabled": true,

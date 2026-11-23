@@ -118,8 +118,16 @@ const login = () => {
             }
         } catch (error) {
             console.error("Ошибка авторизации:", error);
-            loginStatus.textContent = "Неверный email или пароль";
-            loginStatus.style.color = "red";
+            if(error.status === 400) {
+                loginStatus.textContent = "Неверный email или пароль";
+                loginStatus.style.color = "red";
+            } else if(error.status === 403) {
+                loginStatus.textContent = "Пользователь не верифицирован";
+                loginStatus.style.color = "red";
+            } else {
+                loginStatus.textContent = error.message;
+                loginStatus.style.color = "red";
+                };
         } finally {
             loginButton.textContent = "Войти";
             loginButton.disabled = false;
@@ -283,7 +291,7 @@ const register = () => {
             });
 
             if(user.id) {
-                regStatus.textContent = "Регистрация прошла успешно. После подтверждения администратором сможете войти.";
+                regStatus.textContent = "Регистрация прошла успешно. После подтверждения администратором вы сможете войти.";
                 regStatus.style.color = "green";
             } else {
                 regStatus.textContent =  user.message;
