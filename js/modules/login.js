@@ -155,7 +155,7 @@ const register = () => {
             </div>
             <div class="form-group">
                 <label for="name">Имя</label>
-                <input type="text" id="name" class="form-control" placeholder="Введите ваше имя">
+                <input type="text" id="name" name="name" class="form-control" placeholder="Введите ваше имя" autocomplete="username">
                 <div class="error-block">
                     <div id="nameError" class="error-message">Имя не должно быть пустым</div>
                 </div>

@@ -418,6 +418,8 @@ body {
     white-space: nowrap;
     overflow:hidden;
     text-overflow: ellipsis;
+    user-select: none;
+    -webkit-user-select: none;
 }
 
 .list-item__birthtext {
@@ -489,7 +491,7 @@ body {
     gap: 10px;
     justify-content: space-between;
     align-items: center;
-    width: 106px;
+    width: 160px;
     height: 48px;
     font-size: 30px;
     position: absolute;
@@ -1091,6 +1093,8 @@ input:checked + .toggle-slider:before {
     padding: 10px 15px;
     font-size: 14px;
     color: #333;
+    user-select: none;
+    -webkit-user-select: none;
     cursor: pointer;
     transition: background 0.2s;
 }
@@ -1173,6 +1177,278 @@ input:checked + .toggle-slider:before {
     }
 
     .edit-buttons button {
+        font-size: 13px;
+    }
+}
+
+/* Стили карты */
+
+#ohm-map-container {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: #fff;
+}
+#ohm-map-container[hidden] { display: none; }
+#ohm-map-container svg { width: auto; height: auto; } /* перебивает глобальное svg { width:100%; height:100vh } */
+
+#ohm-map-container .ohm-map {
+    position: absolute;
+    inset: 0;
+}
+
+/* Пока карта открыта, убираем то, что относится к дереву */
+body.map-open .header-panel__search,
+body.map-open .zoom-panel-button,
+body.map-open .graph-spouse_close {
+    display: none;
+}
+
+/* Панель управления */
+.ohm-controls {
+    position: absolute;
+    left: 30px;
+    bottom: 30px;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    width: max-content;
+    max-width: calc(100vw - 60px);
+    gap: 10px;
+    font-family: "Open Sans", sans-serif;
+    color: #5f6368;
+}
+
+.ohm-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 48px;
+    padding: 3px 6px;
+    box-sizing: border-box;
+    border-radius: 30px;
+    background-color: #fff;
+    opacity: 0.95;
+    font-size: 16px;
+    box-shadow: rgba(50, 50, 93, 0.25) 0px 6px 12px -2px, rgba(0, 0, 0, 0.3) 0px 3px 7px -3px;
+}
+.ohm-pill[hidden] { display: none; }
+
+.ohm-year {
+    width: 0;
+    min-width: 100%;
+    box-sizing: border-box;
+    padding: 3px 18px;
+    gap: 12px;
+    white-space: nowrap;
+}
+.ohm-year__range {
+    flex: 1;
+    min-width: 0;
+    width: auto;
+}
+
+.ohm-status {
+    width: 0;
+    min-width: 100%;
+    box-sizing: border-box;
+    padding: 8px 18px;
+    font-size: 14px;
+    color: #b3261e;
+}
+
+.ohm-seg {
+    height: 42px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 30px;
+    background: transparent;
+    color: #5f6368;
+    font: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.ohm-seg:hover { background: #f2f0ef; }
+.ohm-seg.is-active { background: #2196F3; color: #fff; }
+.ohm-seg:active { transform: scale(0.96); transition: transform 0.1s ease; }
+
+.ohm-round {
+    width: 42px;
+    height: 42px;
+    border: 0;
+    border-radius: 50%;
+    background: #f2f0ef;
+    color: #888;
+    font-size: 26px;
+    line-height: 1;
+    cursor: pointer;
+}
+.ohm-round:hover { background: #e0e0e0; }
+
+.ohm-round:active { transform: scale(0.9); transition: transform 0.1s ease; }
+
+/* Колода карточек людей */
+#ohm-map-container .maplibregl-marker:hover { z-index: 5; }
+
+.ohm-stack {
+    position: relative;
+    width: 220px;
+    isolation: isolate;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.ohm-stack.is-multi { cursor: pointer; }
+
+.ohm-stack__layer {
+    position: absolute;
+    height: 100%;
+    box-sizing: border-box;
+    background: #fff;
+    border: 1px solid #999;
+    border-radius: 6px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+}
+
+.ohm-stack__nav {
+    position: absolute;
+    top: -12px;
+    right: -10px;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 1px 4px;
+    border-radius: 12px;
+    background: #2196F3;
+    color: #fff;
+    font-size: 11px;
+    font-family: "Open Sans", sans-serif;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+    user-select: none;
+    -webkit-user-select: none;
+}
+.ohm-stack__nav button {
+    border: 0;
+    background: transparent;
+    color: #fff;
+    font-size: 16px;
+    line-height: 1;
+    padding: 0 4px;
+    cursor: pointer;
+}
+
+.ohm-marker {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    width: 220px;
+    box-sizing: border-box;
+    background: #fff;
+    border: 1px solid #999;
+    border-radius: 6px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    overflow: visible;
+}
+
+.ohm-marker::after { /* хвостик к точке на карте */
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -14px;
+    margin-left: -10px;
+    border-left: 10px solid transparent;
+    border-right: 10px solid transparent;
+    border-top: 14px solid #fff;
+    filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35));
+}
+
+.ohm-marker__photo {
+    width: 42px;
+    flex: none;
+    object-fit: cover;
+    border-radius: 5px 0 0 5px;
+    background: #e5e5e5;
+}
+
+.ohm-marker__info {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 4px 8px;
+    min-width: 0;
+    line-height: 1.25;
+}
+
+.ohm-marker__name {
+    font-size: 12px;
+    font-weight: 600;
+    color: #222;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.ohm-marker__years {
+    font-size: 11px;
+    color: #666;
+    margin-top: 2px;
+}
+
+#ohm-map-container .maplibregl-marker {
+    will-change: auto;
+}
+.ohm-stack,
+.ohm-marker {
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: subpixel-antialiased;
+}
+
+@media (max-width: 728px) {
+    .ohm-controls {
+        left: 12px;
+        right: auto;
+        bottom: 20px;
+        width: max-content;
+        max-width: calc(100vw - 24px);
+    }
+
+    .ohm-pill {
+        gap: 2px;
+        padding: 3px 4px;
+        min-height: 44px;
+    }
+
+    .ohm-seg {
+        height: 38px;
+        padding: 0 12px;
+        font-size: 14px;
+        flex: 0 1 auto;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .ohm-round {
+        flex: none;
+        width: 38px;
+        height: 38px;
+    }
+
+    .ohm-year {
+        padding: 3px 14px;
+        gap: 8px;
+        font-size: 14px;
+    }
+}
+
+/* очень узкие экраны */
+@media (max-width: 380px) {
+    .ohm-seg {
+        padding: 0 8px;
         font-size: 13px;
     }
 }

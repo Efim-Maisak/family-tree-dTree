@@ -28,7 +28,7 @@
                 <form id="loginForm" class="show">
                     <div class="form-group">
                         <label for="email">Электронная почта</label>
-                        <input type="email" id="email" class="form-control" placeholder="Введите ваш email" autocomplete="email">
+                        <input type="email" id="email" name="email" class="form-control" placeholder="Введите ваш email" autocomplete="username">
                         <div class="error-block">
                             <div id="emailError" class="error-message">Введите корректный email</div>
                         </div>
@@ -36,7 +36,7 @@
                     <div class="form-group">
                         <label for="password">Пароль</label>
                         <div class="password-wrapper">
-                            <input type="password" id="password" class="form-control" placeholder="Введите пароль" autocomplete="current-password">
+                            <input type="password" id="password" name="password" class="form-control" placeholder="Введите пароль" autocomplete="current-password">
                             <button type="button" id="togglePassword" class="password-toggle">
                                 <img class="button_visible" src="/assets/icons/visibility_material.svg" alt="visible">
                             </button>
@@ -82,6 +82,9 @@
             </span>
             <span class="zoom-panel-button" data-action="tofit">
                 <img class="button_tofit" src="/assets/icons/center_focus_strong-material.svg" alt="tofit">
+            </span>
+            <span class="zoom-panel-button" >
+                <img id="open-map-btn" class="button_tofit" src="/assets/icons/map_material.svg" alt="map">
             </span>
         </div>
         <!-- Дерево -->
@@ -166,5 +169,7 @@
         </div>
         <!-- Контекстное меню -->
         <div class="context-menu"></div>
+        <!-- Интерфейс карты -->
+        <div id="ohm-map-container" hidden></div>
     </body>
 </html>

@@ -15,6 +15,7 @@ import { showLoginForm } from "../utils/showLoginForm.js";
 import login from "./modules/login.js";
 import addLogoutListener from "./modules/logout.js";
 import { pb } from "../services/pocketbase-service.js";
+import { toggleOhmMap } from "./modules/ohm-map.js";
 
 
 export let genealogyData = [];
@@ -43,6 +44,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 });
 
+function getPhotoUrl(person) {
+    if (!person.portret) return null;
+    return pb.files.getURL(person, person.portret, { thumb: "100x120" });
+}
 
 function initApp() {
 
@@ -56,7 +61,6 @@ function initApp() {
                     showNoDataDiv();
                 } else {
                     genealogyData = response.items;
-
                     const treeMainFamilyNode = genealogyData.find( item => {
                          return item.key_node === true;
                     });
@@ -75,7 +79,14 @@ function initApp() {
             .catch(e => showErrorDiv(e))
             .finally(() => deleteLoadingDiv(loadingDiv));
 
-}
+    document.getElementById("open-map-btn").addEventListener("click", () => {
+        toggleOhmMap(document.getElementById("ohm-map-container"), {
+            people: genealogyData,
+            getPhotoUrl,
+            defaultAvatar: "../assets/avatar-default-512x488.png"
+        });
+    });
+};
 
 export { initApp };
 export default mainTree;
