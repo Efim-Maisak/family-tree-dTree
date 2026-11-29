@@ -429,6 +429,8 @@ body {
     color: #f2f0ef;
     background-color: goldenrod;
     border-radius: 8px;
+    user-select: none;
+    -webkit-user-select: none;
 }
 
 .header-panel__user {
@@ -1197,9 +1199,12 @@ input:checked + .toggle-slider:before {
     inset: 0;
 }
 
-/* Пока карта открыта, убираем то, что относится к дереву */
+/* Пока карта открыта, убираем элементы дерева целиком */
+body.map-open .zoom-panel {
+    display: none !important; /* !important нужен: display:flex задаётся скриптом в style="" */
+}
+
 body.map-open .header-panel__search,
-body.map-open .zoom-panel-button,
 body.map-open .graph-spouse_close {
     display: none;
 }
@@ -1225,7 +1230,7 @@ body.map-open .graph-spouse_close {
     align-items: center;
     gap: 6px;
     min-height: 48px;
-    padding: 3px 6px;
+    padding: 3px 3px;
     box-sizing: border-box;
     border-radius: 30px;
     background-color: #fff;
@@ -1274,14 +1279,19 @@ body.map-open .graph-spouse_close {
 .ohm-seg:active { transform: scale(0.96); transition: transform 0.1s ease; }
 
 .ohm-round {
+    display: flex;
+    align-items: center;
+    justify-content: center;
     width: 42px;
     height: 42px;
+    padding: 0;
     border: 0;
     border-radius: 50%;
     background: #f2f0ef;
     color: #888;
-    font-size: 26px;
+    font-size: 32px;
     line-height: 1;
+    font-family: Arial, sans-serif;
     cursor: pointer;
 }
 .ohm-round:hover { background: #e0e0e0; }

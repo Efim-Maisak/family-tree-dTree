@@ -22,6 +22,7 @@ const MODERN_STYLE = {
 
 const CARD_HEIGHT = 56;
 let initPromise = null;
+let escapeBound = false;
 
 /* ---------- загрузка библиотеки ---------- */
 
@@ -255,6 +256,7 @@ function addMarkers(map, people, getPhotoUrl, defaultAvatar) {
 
 const keyExpr = k => (k === "$type" ? ["geometry-type"] : k === "$id" ? ["id"] : ["get", k]);
 
+// Приводит фильтр (старый, смешанный или уже выражение) к синтаксису выражений
 function toExpression(f) {
     if (!Array.isArray(f)) return f;
     const op = f[0];
@@ -285,7 +287,7 @@ function toExpression(f) {
             }
             return f;
         default:
-            return f; // "has" и все остальные выражения одинаковы в обоих синтаксисах
+            return f;
     }
 }
 
@@ -340,8 +342,7 @@ function buildUI(container) {
         yearWrap: container.querySelector(".ohm-year"),
         yearRange: container.querySelector(".ohm-year__range"),
         yearValue: container.querySelector(".ohm-year__value"),
-        statusEl: container.querySelector(".ohm-status"),
-        closeBtn: container.querySelector(".ohm-close")
+        statusEl: container.querySelector(".ohm-status")
     };
 }
 
@@ -372,7 +373,7 @@ async function createMap(container, { people, getPhotoUrl, defaultAvatar }) {
 
     const map = new maplibregl.Map({
         container: ui.mapEl,
-        style: MODERN_STYLE,
+        style: structuredClone(MODERN_STYLE),
         center: [35.5, 47.1],
         zoom: 5
     });
@@ -385,7 +386,9 @@ async function createMap(container, { people, getPhotoUrl, defaultAvatar }) {
     };
 
     const setMode = async newMode => {
+        console.debug("[ohm-map] переключение:", mode, "->", newMode);
         if (newMode === mode) return;
+
         mode = newMode;
         const token = ++modeToken;
         refreshModeUI();
@@ -393,7 +396,11 @@ async function createMap(container, { people, getPhotoUrl, defaultAvatar }) {
 
         if (mode === "modern") {
             hideStatus();
-            map.setStyle(MODERN_STYLE, { diff: false });
+            try {
+                map.setStyle(structuredClone(MODERN_STYLE), { diff: false });
+            } catch (e) {
+                console.error("[ohm-map] не удалось вернуть современную карту:", e);
+            }
             return;
         }
 
@@ -415,15 +422,25 @@ async function createMap(container, { people, getPhotoUrl, defaultAvatar }) {
             map.setStyle(structuredClone(ohmStyle), { diff: false });
         } catch (e) {
             if (token !== modeToken) return;
-            console.error("Стиль OHM не загрузился:", e);
+            console.error("[ohm-map] стиль OHM не загрузился:", e);
             mode = "modern";
             refreshModeUI();
-            map.setStyle(MODERN_STYLE, { diff: false });
-            showStatus("Не удалось загрузить исторический слой. Проверьте сеть или VPN и попробуйте ещё раз.", 9000);
+            map.setStyle(structuredClone(MODERN_STYLE), { diff: false });
+            showStatus("Не удалось загрузить исторический слой. Проверьте сеть и попробуйте ещё раз.", 9000);
         }
     };
 
-    ui.modeBtns.forEach(b => b.addEventListener("click", () => setMode(b.dataset.mode)));
+    // Один обработчик на контейнере: кнопки режимов и закрытие
+    container.addEventListener("click", e => {
+        const modeBtn = e.target.closest("[data-mode]");
+        if (modeBtn) {
+            setMode(modeBtn.dataset.mode);
+            return;
+        }
+        if (e.target.closest(".ohm-close")) {
+            hideOhmMap(container);
+        }
+    });
 
     let rafId = null;
     ui.yearRange.addEventListener("input", () => {
@@ -441,14 +458,16 @@ async function createMap(container, { people, getPhotoUrl, defaultAvatar }) {
         console.error("MapLibre:", err);
         const text = String(err.url || err.message || "");
         if (mode === "historical" && text.includes("openhistoricalmap.org")) {
-            showStatus("Часть данных OpenHistoricalMap не загрузилась (проверьте сеть или VPN).", 6000);
+            showStatus("Часть данных OpenHistoricalMap не загрузилась (проверьте сеть).", 6000);
         }
     });
 
-    ui.closeBtn.addEventListener("click", () => hideOhmMap(container));
-    document.addEventListener("keydown", e => {
-        if (e.key === "Escape" && !container.hidden) hideOhmMap(container);
-    });
+    if (!escapeBound) {
+        escapeBound = true;
+        document.addEventListener("keydown", e => {
+            if (e.key === "Escape" && !container.hidden) hideOhmMap(container);
+        });
+    }
 
     refreshModeUI();
     map.on("load", () => addMarkers(map, people, getPhotoUrl, defaultAvatar));
