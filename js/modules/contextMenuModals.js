@@ -129,7 +129,7 @@ const contextMenuModals = (isMain) => {
                 </div>
                  ${!isMain ? "" : `
                 <div class="toggle-container">
-                    <span class="toggle-label">Корневая нода:</span>
+                    <span class="toggle-label">Корневая нода (узел) древа:</span>
                     <label class="toggle-switch" style="display: block; margin-top: 16px;">
                         <input type="checkbox" id="isKeyNode">
                         <span class="toggle-slider"></span>

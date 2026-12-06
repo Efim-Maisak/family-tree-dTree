@@ -1,3 +1,5 @@
+import extractYear from "./extractYear.js";
+
 export const convertToDTreeFormat = (data) => {
     const nodeMap = new Map();
     let rootNode = null;
@@ -33,12 +35,24 @@ export const convertToDTreeFormat = (data) => {
         }
     });
 
-    // Находим корневой узел (самый старший предок)
-    let oldestPerson = data.reduce((oldest, current) => {
-        const oldestBirth = oldest.date_of_birth ? new Date(oldest.date_of_birth.split('.').reverse().join('-')) : new Date(0);
-        const currentBirth = current.date_of_birth ? new Date(current.date_of_birth.split('.').reverse().join('-')) : new Date(0);
-        return currentBirth < oldestBirth ? current : oldest;
+
+// Находим корневой узел:
+// 1) запись с key_node == true (приоритет у записей основного дерева)
+// 2) если key_node нигде не проставлен, берём самого старшего по году рождения
+let oldestPerson =
+    data.find(p => p.key_node === true && p.isMainTree === true) ||
+    data.find(p => p.key_node === true);
+
+if (!oldestPerson) {
+    oldestPerson = data.reduce((oldest, current) => {
+        const oldestYear = extractYear(oldest.date_of_birth);
+        const currentYear = extractYear(current.date_of_birth);
+
+        if (currentYear === null) return oldest;
+        if (oldestYear === null) return current;
+        return currentYear < oldestYear ? current : oldest;
     });
+}
     rootNode = nodeMap.get(oldestPerson.id);
 
     // Функция для создания узла неизвестного супруга
@@ -77,7 +91,7 @@ export const convertToDTreeFormat = (data) => {
                 const unknownSpouse = createUnknownSpouse(person.gender === 'M' ? 'F' : 'M');
                 node.marriages.push({ spouse: unknownSpouse, children: [] });
             }
-        }
+        };
 
         // Добавляем детей
         if (person.children && person.children.children) {
@@ -123,7 +137,7 @@ export const convertToDTreeFormat = (data) => {
             } else {
                 console.warn(`Некорректный формат родителей для ${person.name} (ID: ${person.id})`);
             }
-        }
+        };
     });
 
     // Рекурсивная функция для построения дерева
@@ -142,4 +156,4 @@ export const convertToDTreeFormat = (data) => {
         console.error("Ошибка при построении дерева:", error);
         return null;
     }
-}
+};

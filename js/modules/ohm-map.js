@@ -24,14 +24,14 @@ const CARD_HEIGHT = 56;
 let initPromise = null;
 let escapeBound = false;
 
-/* ---------- загрузка библиотеки ---------- */
+// Загрузка библиотеки
 
 function loadCss(href) {
     const l = document.createElement("link");
     l.rel = "stylesheet";
     l.href = href;
     document.head.appendChild(l);
-}
+};
 
 async function ensureMapLibre() {
     if (window.maplibregl) return;
@@ -39,13 +39,13 @@ async function ensureMapLibre() {
     const mod = await import(MAPLIBRE_MJS);
     window.maplibregl = mod.default ?? mod;
     window.maplibregl.setWorkerUrl(MAPLIBRE_WORKER);
-}
+};
 
-/* ---------- стиль OpenHistoricalMap ---------- */
+// Cтиль OpenHistoricalMap
 
 function isValidStyle(s) {
     return s && typeof s === "object" && s.sources && Array.isArray(s.layers);
-}
+};
 
 async function fetchStyleWithRetry(url, tries = 3) {
     let lastErr;
@@ -62,7 +62,7 @@ async function fetchStyleWithRetry(url, tries = 3) {
         }
     }
     throw lastErr;
-}
+};
 
 // Порядок: сохранённая свежая копия -> файл из проекта -> сеть
 async function loadOhmStyle() {
@@ -95,7 +95,7 @@ async function refreshOhmStyle() {
     }
 }
 
-/* ---------- данные людей ---------- */
+// Данные людей
 
 function parseCoords(str) {
     const parts = String(str || "").split(",").map(parseFloat);
@@ -103,26 +103,26 @@ function parseCoords(str) {
     const [lat, lng] = parts;
     if (Math.abs(lat) > 90 || Math.abs(lng) > 180) return null;
     return [lng, lat]; // MapLibre: [долгота, широта]
-}
+};
 
 function yearOf(str) {
     const m = String(str || "").match(/\d{4}/);
     return m ? m[0] : null;
-}
+};
 
 function lifeYears(p) {
     const birth = yearOf(p.date_of_birth) || "?";
     if (p.isLivingPerson) return `${birth} — н.в.`;
     return `${birth} — ${yearOf(p.date_of_death) || "?"}`;
-}
+};
 
 function byBirthYear(a, b) {
     const ya = Number(yearOf(a.date_of_birth)) || 9999;
     const yb = Number(yearOf(b.date_of_birth)) || 9999;
     return ya - yb;
-}
+};
 
-/* ---------- карточка и колода ---------- */
+// Создание карточек и колод карточек
 
 function createCard(person, photoUrl, defaultAvatar) {
     const el = document.createElement("div");
@@ -149,7 +149,7 @@ function createCard(person, photoUrl, defaultAvatar) {
     info.append(name, years);
     el.append(img, info);
     return el;
-}
+};
 
 // Одна колода = все люди с одинаковыми координатами
 function createStackElement(group, getPhotoUrl, defaultAvatar) {
@@ -217,7 +217,7 @@ function createStackElement(group, getPhotoUrl, defaultAvatar) {
 
     render();
     return wrap;
-}
+};
 
 function addMarkers(map, people, getPhotoUrl, defaultAvatar) {
     const groups = new Map();
@@ -250,9 +250,9 @@ function addMarkers(map, people, getPhotoUrl, defaultAvatar) {
     } else if (groups.size > 1) {
         map.fitBounds(bounds, { padding: { top: 120, bottom: 120, left: 140, right: 140 }, maxZoom: 10, animate: false });
     }
-}
+};
 
-/* ---------- фильтр по году для OHM ---------- */
+// Фильтр по году для OHM
 
 const keyExpr = k => (k === "$type" ? ["geometry-type"] : k === "$id" ? ["id"] : ["get", k]);
 
@@ -289,14 +289,14 @@ function toExpression(f) {
         default:
             return f;
     }
-}
+};
 
 function buildDateFilter(year) {
     return ["all",
         ["any", ["!", ["has", "start_decdate"]], ["<=", ["to-number", ["get", "start_decdate"], -1e9], year]],
         ["any", ["!", ["has", "end_decdate"]], [">=", ["to-number", ["get", "end_decdate"], 1e9], year]]
     ];
-}
+};
 
 function applyDateFilter(map, originalFilters, year) {
     const style = map.getStyle();
@@ -316,9 +316,9 @@ function applyDateFilter(map, originalFilters, year) {
             console.warn("Фильтр не применён к слою", layer.id, e);
         }
     });
-}
+};
 
-/* ---------- UI ---------- */
+// Строим UI
 
 function buildUI(container) {
     container.innerHTML = `
@@ -344,9 +344,9 @@ function buildUI(container) {
         yearValue: container.querySelector(".ohm-year__value"),
         statusEl: container.querySelector(".ohm-status")
     };
-}
+};
 
-/* ---------- создание карты ---------- */
+// Cоздание карты
 
 async function createMap(container, { people, getPhotoUrl, defaultAvatar }) {
     await ensureMapLibre();
@@ -459,7 +459,7 @@ async function createMap(container, { people, getPhotoUrl, defaultAvatar }) {
         const text = String(err.url || err.message || "");
         if (mode === "historical" && text.includes("openhistoricalmap.org")) {
             showStatus("Часть данных OpenHistoricalMap не загрузилась (проверьте сеть).", 6000);
-        }
+        };
     });
 
     if (!escapeBound) {
@@ -472,9 +472,9 @@ async function createMap(container, { people, getPhotoUrl, defaultAvatar }) {
     refreshModeUI();
     map.on("load", () => addMarkers(map, people, getPhotoUrl, defaultAvatar));
     return map;
-}
+};
 
-/* ---------- публичное API ---------- */
+// Публичное API
 
 export function initOhmMap(container, { people = [], getPhotoUrl, defaultAvatar = "" } = {}) {
     if (!initPromise) {
@@ -482,7 +482,7 @@ export function initOhmMap(container, { people = [], getPhotoUrl, defaultAvatar 
             .catch(e => { initPromise = null; throw e; });
     }
     return initPromise.then(map => { map.resize(); return map; });
-}
+};
 
 export async function showOhmMap(container, opts) {
     container.hidden = false;
@@ -493,13 +493,13 @@ export async function showOhmMap(container, opts) {
         hideOhmMap(container);
         throw e;
     }
-}
+};
 
 export function hideOhmMap(container) {
     container.hidden = true;
     document.body.classList.remove("map-open");
-}
+};
 
 export function toggleOhmMap(container, opts) {
     return container.hidden ? showOhmMap(container, opts) : hideOhmMap(container);
-}
+};
