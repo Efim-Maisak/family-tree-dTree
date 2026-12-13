@@ -9,6 +9,7 @@ export const createQuill = (selector) => {
         [{ list: 'ordered' }, { list: 'bullet' }]
       ],
     },
+    formats: ['header', 'align', 'bold', 'italic', 'underline', 'link', 'list'],
     placeholder: 'Напишите больше о человеке...',
     theme: 'snow',
   });

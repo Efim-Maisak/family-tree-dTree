@@ -16,11 +16,13 @@ import login from "./modules/login.js";
 import addLogoutListener from "./modules/logout.js";
 import { pb } from "../services/pocketbase-service.js";
 import { toggleOhmMap } from "./modules/ohm-map.js";
+import { initBirthMap } from "./modules/birth-map.js";
 
 
 export let genealogyData = [];
 export let treeMainFamily = null;
 let mainTree = null;
+let mapUiBound = false;
 const { request, isLoading } = httpService();
 let userInfoSpan = null;
 const loadingDiv = document.createElement("div");
@@ -47,6 +49,15 @@ document.addEventListener("DOMContentLoaded", async () => {
 function getPhotoUrl(person) {
     if (!person.portret) return null;
     return pb.files.getURL(person, person.portret, { thumb: "100x120" });
+}
+
+// Параметры карты берутся в момент вызова, поэтому всегда видят актуальный genealogyData
+function getMapOptions() {
+    return {
+        people: genealogyData,
+        getPhotoUrl,
+        defaultAvatar: "../assets/avatar-default-512x488.png"
+    };
 }
 
 function initApp() {
@@ -79,13 +90,16 @@ function initApp() {
             .catch(e => showErrorDiv(e))
             .finally(() => deleteLoadingDiv(loadingDiv));
 
-    document.getElementById("open-map-btn").addEventListener("click", () => {
-        toggleOhmMap(document.getElementById("ohm-map-container"), {
-            people: genealogyData,
-            getPhotoUrl,
-            defaultAvatar: "../assets/avatar-default-512x488.png"
+    // Навешиваем обработчики карты один раз, даже если initApp вызовут повторно
+    if (!mapUiBound) {
+        mapUiBound = true;
+
+        document.getElementById("open-map-btn").addEventListener("click", () => {
+            toggleOhmMap(document.getElementById("ohm-map-container"), getMapOptions());
         });
-    });
+
+        initBirthMap({ getMapOptions });
+    }
 };
 
 export { initApp };

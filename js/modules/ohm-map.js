@@ -6,7 +6,7 @@ const OHM_STYLE_URL = "https://www.openhistoricalmap.org/map-styles/historical/h
 const OHM_STYLE_LOCAL = "/lib/maplibre-gl/historical.json";
 const OHM_STYLE_CACHE_KEY = "ohm-historical-style";
 
-const MODERN_STYLE = {
+export const MODERN_STYLE = {
     version: 8,
     sources: {
         osm: {
@@ -23,6 +23,8 @@ const MODERN_STYLE = {
 const CARD_HEIGHT = 56;
 let initPromise = null;
 let escapeBound = false;
+let controller = null;   // доступ к карте и переключению режима: { map, setMode, ready }
+let pendingFocus = null; // куда подвинуть карту, когда она загрузится
 
 // Загрузка библиотеки
 
@@ -31,21 +33,21 @@ function loadCss(href) {
     l.rel = "stylesheet";
     l.href = href;
     document.head.appendChild(l);
-};
+}
 
-async function ensureMapLibre() {
+export async function ensureMapLibre() {
     if (window.maplibregl) return;
     loadCss(MAPLIBRE_CSS);
     const mod = await import(MAPLIBRE_MJS);
     window.maplibregl = mod.default ?? mod;
     window.maplibregl.setWorkerUrl(MAPLIBRE_WORKER);
-};
+}
 
-// Cтиль OpenHistoricalMap
+// Стиль OpenHistoricalMap
 
 function isValidStyle(s) {
     return s && typeof s === "object" && s.sources && Array.isArray(s.layers);
-};
+}
 
 async function fetchStyleWithRetry(url, tries = 3) {
     let lastErr;
@@ -62,7 +64,7 @@ async function fetchStyleWithRetry(url, tries = 3) {
         }
     }
     throw lastErr;
-};
+}
 
 // Порядок: сохранённая свежая копия -> файл из проекта -> сеть
 async function loadOhmStyle() {
@@ -97,30 +99,30 @@ async function refreshOhmStyle() {
 
 // Данные людей
 
-function parseCoords(str) {
+export function parseCoords(str) {
     const parts = String(str || "").split(",").map(parseFloat);
     if (parts.length !== 2 || parts.some(Number.isNaN)) return null;
     const [lat, lng] = parts;
     if (Math.abs(lat) > 90 || Math.abs(lng) > 180) return null;
     return [lng, lat]; // MapLibre: [долгота, широта]
-};
+}
 
 function yearOf(str) {
     const m = String(str || "").match(/\d{4}/);
     return m ? m[0] : null;
-};
+}
 
 function lifeYears(p) {
     const birth = yearOf(p.date_of_birth) || "?";
     if (p.isLivingPerson) return `${birth} — н.в.`;
     return `${birth} — ${yearOf(p.date_of_death) || "?"}`;
-};
+}
 
 function byBirthYear(a, b) {
     const ya = Number(yearOf(a.date_of_birth)) || 9999;
     const yb = Number(yearOf(b.date_of_birth)) || 9999;
     return ya - yb;
-};
+}
 
 // Создание карточек и колод карточек
 
@@ -149,7 +151,7 @@ function createCard(person, photoUrl, defaultAvatar) {
     info.append(name, years);
     el.append(img, info);
     return el;
-};
+}
 
 // Одна колода = все люди с одинаковыми координатами
 function createStackElement(group, getPhotoUrl, defaultAvatar) {
@@ -217,7 +219,7 @@ function createStackElement(group, getPhotoUrl, defaultAvatar) {
 
     render();
     return wrap;
-};
+}
 
 function addMarkers(map, people, getPhotoUrl, defaultAvatar) {
     const groups = new Map();
@@ -250,7 +252,7 @@ function addMarkers(map, people, getPhotoUrl, defaultAvatar) {
     } else if (groups.size > 1) {
         map.fitBounds(bounds, { padding: { top: 120, bottom: 120, left: 140, right: 140 }, maxZoom: 10, animate: false });
     }
-};
+}
 
 // Фильтр по году для OHM
 
@@ -289,14 +291,14 @@ function toExpression(f) {
         default:
             return f;
     }
-};
+}
 
 function buildDateFilter(year) {
     return ["all",
         ["any", ["!", ["has", "start_decdate"]], ["<=", ["to-number", ["get", "start_decdate"], -1e9], year]],
         ["any", ["!", ["has", "end_decdate"]], [">=", ["to-number", ["get", "end_decdate"], 1e9], year]]
     ];
-};
+}
 
 function applyDateFilter(map, originalFilters, year) {
     const style = map.getStyle();
@@ -316,7 +318,7 @@ function applyDateFilter(map, originalFilters, year) {
             console.warn("Фильтр не применён к слою", layer.id, e);
         }
     });
-};
+}
 
 // Строим UI
 
@@ -332,7 +334,7 @@ function buildUI(container) {
             <div class="ohm-pill">
                 <button type="button" class="ohm-seg" data-mode="modern">Современная</button>
                 <button type="button" class="ohm-seg" data-mode="historical">Историческая</button>
-                <button type="button" class="ohm-round ohm-close" title="Закрыть карту">&times;</button>
+                <button type="button" class="ohm-round ohm-close" title="Закрыть карту" aria-label="Закрыть карту">&times;</button>
             </div>
         </div>
     `;
@@ -344,9 +346,9 @@ function buildUI(container) {
         yearValue: container.querySelector(".ohm-year__value"),
         statusEl: container.querySelector(".ohm-status")
     };
-};
+}
 
-// Cоздание карты
+// Создание карты
 
 async function createMap(container, { people, getPhotoUrl, defaultAvatar }) {
     await ensureMapLibre();
@@ -386,7 +388,6 @@ async function createMap(container, { people, getPhotoUrl, defaultAvatar }) {
     };
 
     const setMode = async newMode => {
-        console.debug("[ohm-map] переключение:", mode, "->", newMode);
         if (newMode === mode) return;
 
         mode = newMode;
@@ -430,6 +431,8 @@ async function createMap(container, { people, getPhotoUrl, defaultAvatar }) {
         }
     };
 
+    controller = { map, setMode, ready: false };
+
     // Один обработчик на контейнере: кнопки режимов и закрытие
     container.addEventListener("click", e => {
         const modeBtn = e.target.closest("[data-mode]");
@@ -459,7 +462,7 @@ async function createMap(container, { people, getPhotoUrl, defaultAvatar }) {
         const text = String(err.url || err.message || "");
         if (mode === "historical" && text.includes("openhistoricalmap.org")) {
             showStatus("Часть данных OpenHistoricalMap не загрузилась (проверьте сеть).", 6000);
-        };
+        }
     });
 
     if (!escapeBound) {
@@ -470,19 +473,38 @@ async function createMap(container, { people, getPhotoUrl, defaultAvatar }) {
     }
 
     refreshModeUI();
-    map.on("load", () => addMarkers(map, people, getPhotoUrl, defaultAvatar));
+
+    map.on("load", () => {
+        addMarkers(map, people, getPhotoUrl, defaultAvatar);
+        controller.ready = true;
+        // если карту открыли из карточки человека — переходим к его месту рождения
+        if (pendingFocus) {
+            applyFocus(pendingFocus);
+            pendingFocus = null;
+        }
+    });
+
     return map;
-};
+}
+
+// Фокус на точке (из карточки человека)
+
+function applyFocus({ lngLat, zoom }) {
+    if (!controller) return;
+    controller.setMode("modern"); // из карточки всегда открываем современную карту
+    controller.map.resize();
+    controller.map.jumpTo({ center: lngLat, zoom });
+}
 
 // Публичное API
 
 export function initOhmMap(container, { people = [], getPhotoUrl, defaultAvatar = "" } = {}) {
     if (!initPromise) {
         initPromise = createMap(container, { people, getPhotoUrl, defaultAvatar })
-            .catch(e => { initPromise = null; throw e; });
+            .catch(e => { initPromise = null; controller = null; throw e; });
     }
     return initPromise.then(map => { map.resize(); return map; });
-};
+}
 
 export async function showOhmMap(container, opts) {
     container.hidden = false;
@@ -493,13 +515,23 @@ export async function showOhmMap(container, opts) {
         hideOhmMap(container);
         throw e;
     }
-};
+}
 
 export function hideOhmMap(container) {
     container.hidden = true;
     document.body.classList.remove("map-open");
-};
+}
 
 export function toggleOhmMap(container, opts) {
     return container.hidden ? showOhmMap(container, opts) : hideOhmMap(container);
-};
+}
+
+// Открыть карту на конкретной точке: { lngLat: [lng, lat], zoom }
+export async function focusOhmMap(container, opts, { lngLat, zoom = 12 }) {
+    pendingFocus = { lngLat, zoom };
+    await showOhmMap(container, opts);
+    if (controller?.ready) {
+        applyFocus(pendingFocus);
+        pendingFocus = null;
+    }
+}

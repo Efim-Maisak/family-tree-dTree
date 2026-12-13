@@ -689,15 +689,22 @@ p {
     align-items: center;
     z-index: 1000;
 }
+
+/* карточка: основной контейнер */
 .popup_content {
     display: none;
     background-color: white;
     padding: 30px;
-    border-radius: 10px;
+    border-radius: 16px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
     width: 500px;
+    max-height: calc(92vh - 60px);
     position: relative;
-    font-family: "Open Sans";
+    font-family: "Open Sans", Arial, sans-serif;
+    font-synthesis: weight style;
     font-size: 16px;
+    line-height: 1.5;
+    color: #2b2a28;
     animation-duration: 0.35s;
     animation-fill-mode: none;
     animation-name: popUpfadeInDown;
@@ -734,26 +741,7 @@ p {
     }
 }
 
-.popup_bottom__button {
-    padding: 8px 14px;
-    background-color: #e0e0e0;
-    border-radius: 5px;
-    color: #5f6368;
-    font-size: 16px;
-    border: none;
-    cursor: pointer;
-}
-
-.popup_bottom__button:hover {
-    background-color: #ccc;
-}
-
-.popup_bottom__button:active {
-    transform: scale(0.9);
-    transition: transform 0.1s ease;
-}
-
-.popup_close {
+/* .popup_close {
     position: absolute;
     top: 30px;
     right: 30px;
@@ -767,10 +755,46 @@ p {
     background-color: #f0f0f0;
     border-radius: 50%;
     opacity: 0.9;
+} */
+
+.popup_close {
+    position: absolute;
+    top: 30px;
+    right: 30px;
+    width: 40px;
+    height: 40px;
+    cursor: pointer;
+    font-size: 0;
+    line-height: 0;
+    color: #888;
+    background-color: #f0f0f0;
+    border-radius: 50%;
+    opacity: 0.9;
 }
 
-.popup_close:hover  {
-    transform: scale(1.1);
+/* две полоски образуют крестик */
+.popup_close::before,
+.popup_close::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 16px;
+    height: 2px;
+    margin: -1px 0 0 -8px;
+    border-radius: 1px;
+    background: currentColor;
+}
+.popup_close::before { transform: rotate(45deg); }
+.popup_close::after  { transform: rotate(-45deg); }
+
+
+.popup_close:hover {
+    top: 28px;
+    right: 28px;
+    width: 44px;
+    height: 44px;
+    background-color: #e8e8e8;
 }
 
 .graph-spouse_close:hover {
@@ -796,22 +820,32 @@ p {
     cursor: pointer;
 }
 
+/* карточка: шапка (фото слева, ФИО справа) */
+.person-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    padding-right: 48px;
+}
+
 .photo-wrapper {
-    margin: 0 auto 0;
     position: relative;
-    width: 250px;
-    min-height: 250px;
-    max-height: 350px;
-    border-radius: 8px;
+    flex: none;
+    margin: 0;
+    border-radius: 18px;
     overflow: hidden;
+    background: #efeae0;
+    line-height: 0;
 }
 
 .person-photo {
     display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    border-radius: 8px;
+    width: auto;
+    height: auto;
+    max-width: 177px;
+    max-height: 220px;
+    border-radius: 18px;
     z-index: 1;
 }
 
@@ -828,7 +862,7 @@ p {
     color: white;
     font-size: 18px;
     text-align: center;
-    border-radius: 8px;
+    border-radius: 18px;
     opacity: 0;
     transition: opacity 0.3s ease;
     cursor: pointer;
@@ -840,44 +874,50 @@ p {
     opacity: 1;
 }
 
+/* карточка: строки с данными */
 .person-info {
     display: flex;
+    gap: 16px;
     margin-bottom: 12px;
-    gap: 8px;
+}
+
+.person-info > strong {
+    flex: 0 0 170px;
+    font-weight: 400;
+    color: #6b6760;
+}
+
+.person-header + .person-info {
+    margin-top: 20px;
+    padding-top: 18px;
+    border-top: 1px solid #ece7dd;
 }
 
 #person-info-name {
+    flex-direction: column;
+    align-items: flex-start;
     justify-content: center;
-    align-items: center;
+    gap: 10px;
+    margin: 0;
+    min-width: 0;
 }
 
 #person-name {
-    padding-top: 18px;
-    padding-bottom: 18px;
-    font-size: 18px;
-    font-weight: bold;
+    padding: 0;
+    font-size: 22px;
+    line-height: 1.25;
+    font-weight: 600;
 }
 
 .gender-tag {
     display: inline-block;
-    margin-left: 16px;
-    padding: 6px 10px;
-    background-color: #e0e0e0;
-    border-radius: 50%;
+    margin-left: 0;
+    padding: 2px 10px;
+    border-radius: 10px;
+    background-color: #f1ede5;
+    color: #5a4a2f;
     font-size: 14px;
-    font-weight: bold;
-}
-
-.person-info__content {
-    border-radius: 8px;
-    margin-top: 8px;
-    min-height: 120px;
-    max-height: 240px;
-    padding: 14px;
-    overflow: auto;
-    -webkit-box-shadow: 1px 1px 5px 1px rgba(34, 60, 80, 0.5) inset;
-    -moz-box-shadow: 1px 1px 5px 1px rgba(34, 60, 80, 0.5) inset;
-    box-shadow: 1px 1px 5px 1px rgba(34, 60, 80, 0.5) inset;
+    font-weight: 600;
 }
 
 .person-info a {
@@ -893,8 +933,74 @@ p {
     text-decoration: underline;
 }
 
+/* Миниатюра места рождения в карточке */
+.birth-map {
+    position: relative;
+    height: 112px;
+    margin: 4px 0 16px;
+    border-radius: 12px;
+    overflow: hidden;
+    cursor: pointer;
+    box-shadow: 0 0 0 1px #e3ddd0;
+}
+.birth-map[hidden] { display: none; }
+
+#birth-map .birth-map__canvas {
+    position: absolute;
+    inset: 0;
+}
+#birth-map .maplibregl-canvas { cursor: pointer; }
+
+.birth-map__hint {
+    position: absolute;
+    left: 8px;
+    bottom: 8px;
+    z-index: 2;
+    padding: 4px 12px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.92);
+    color: #5f6368;
+    font-size: 13px;
+    box-shadow: rgba(50, 50, 93, 0.25) 0 2px 6px -1px;
+    pointer-events: none;
+}
+.birth-map:hover .birth-map__hint { background: #fff; color: #2196F3; }
+
+.birth-pin {
+    width: 16px;
+    height: 16px;
+    box-sizing: border-box;
+    border: 3px solid #fff;
+    border-radius: 50%;
+    background: #2196F3;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35), 0 2px 4px rgba(0, 0, 0, 0.4);
+}
+
+/* карточка: блок «Общая информация» */
 .person-info__about {
     flex-direction: column;
+    gap: 8px;
+    margin-bottom: 0;
+}
+
+.person-info__about > strong {
+    flex: none;
+    font-size: 16px;
+}
+
+.person-info__content {
+    margin-top: 0;
+    min-height: 130px;
+    max-height: 240px;
+    padding: 14px 16px;
+    overflow: auto;
+    background: #faf8f4;
+    border: 1px solid #ece7dd;
+    border-radius: 10px;
+    box-shadow: none;
+    font-size: 16px;
+    line-height: 1.55;
+    color: #3d3b37;
 }
 
 #person-info-input, #added-person-info-input {
@@ -963,7 +1069,6 @@ p {
 .ql-editor {
     -ms-overflow-style: none; /* Скрыть скроллбар в Internet Explorer и Edge */
     scrollbar-width: none; /* Скрыть скроллбар в Firefox */
-
     position: relative;
 }
 
@@ -983,39 +1088,55 @@ p {
     margin-top: 0 !important;
 }
 
+/* карточка: кнопки внизу */
+.popup_bottom {
+    display: contents;   /* обёртка не создаёт блок, кнопка встаёт в ряд с остальными */
+}
+
 .edit-buttons {
     display: flex;
-    justify-content: space-between;
+    justify-content: flex-start;
+    align-items: center;
     margin-top: 20px;
+    gap: 10px;
 }
 
-.edit-buttons button {
-    padding: 8px 14px;
+.edit-buttons button,
+.popup_bottom__button {
+    min-height: 36px;
+    padding: 0 18px;
     border: none;
-    border-radius: 5px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
     cursor: pointer;
     transition: background-color 0.3s, transform 0.1s;
-    font-size: 16px;
-    font-weight: 300;
 }
 
-.edit-button {
-    background-color: #4CAF50;
-    color: white;
-}
-
-.save-button {
-    background-color: #2196F3;
-    color: white;
-}
-
+.edit-buttons .popup_bottom__button,
 .cancel-button {
-    background-color: #f44336;
-    color: white;
+    background-color: #e9e8e6;
+    color: #3a3936;
+}
+.edit-buttons .popup_bottom__button:hover,
+.cancel-button:hover {
+    background-color: #dddcd9;
+}
+
+.edit-button,
+.save-button {
+    background-color: #55534f;
+    color: #fff;
+    margin-left: auto;
+}
+.edit-button:hover,
+.save-button:hover {
+    background-color: #44423f;
 }
 
 .edit-buttons button:hover {
-    opacity: 0.9;
+    opacity: 0.92;
 }
 
 .edit-buttons button:active {
@@ -1154,24 +1275,37 @@ input:checked + .toggle-slider:before {
         margin-right: 12px;
     }
 
+    /* карточка на узких экранах */
     .popup_content {
         width: 88vw;
         padding: 15px;
-        font-size: 13px;
+        font-size: 16px;
         max-height: 90vh;
     }
 
+    .person-header {
+        gap: 12px;
+        padding-right: 44px;
+    }
+
     .photo-wrapper {
-        margin-top: 68px;
+        width: 110px;
+        height: 110px;
+        margin-top: 0;
     }
 
     .person-info {
-        margin-bottom: 6px;
+        gap: 10px;
+        margin-bottom: 8px;
+    }
+
+    .person-info > strong {
+        flex-basis: 110px;
     }
 
     #person-name {
-        font-size: 15px;
-        padding: 14px 0;
+        font-size: 20px;
+        padding: 0;
     }
 
     .edit-buttons {
@@ -1179,7 +1313,9 @@ input:checked + .toggle-slider:before {
     }
 
     .edit-buttons button {
-        font-size: 13px;
+        min-height: 44px;
+        padding: 0 14px;
+        font-size: 15px;
     }
 }
 
@@ -1284,19 +1420,21 @@ body.map-open .graph-spouse_close {
     justify-content: center;
     width: 42px;
     height: 42px;
-    padding: 0;
+    padding: 0 0 2px;   /* 2px снизу поднимают символ к центру */
     border: 0;
     border-radius: 50%;
     background: #f2f0ef;
     color: #888;
+    font-family: Arial, sans-serif;
     font-size: 32px;
     line-height: 1;
-    font-family: Arial, sans-serif;
     cursor: pointer;
 }
-.ohm-round:hover { background: #e0e0e0; }
 
+.ohm-round:hover { background: #e0e0e0; }
 .ohm-round:active { transform: scale(0.9); transition: transform 0.1s ease; }
+
+.birth-map.is-editing { display: none; }
 
 /* Колода карточек людей */
 #ohm-map-container .maplibregl-marker:hover { z-index: 5; }
@@ -1418,6 +1556,22 @@ body.map-open .graph-spouse_close {
 }
 
 @media (max-width: 728px) {
+
+    .person-info > strong {
+        flex-basis: 20px;
+    }
+
+    .photo-wrapper {
+        width: auto;
+        height: auto;
+        margin-top: 0;
+    }
+
+    .person-photo {
+        max-width: 110px;
+        max-height: 150px;
+    }
+
     .ohm-controls {
         left: 12px;
         right: auto;

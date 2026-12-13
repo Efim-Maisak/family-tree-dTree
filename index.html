@@ -96,14 +96,16 @@
         <div id="modal" class="popup">
             <div class="popup_content">
                 <span class="popup_close">&times;</span>
-                <div class="photo-wrapper">
-                    <img alt="портрет" class="person-photo">
-                    <div class="photo-overlay" style="display: none;">Загрузить фото</div>
-                </div>
-                <input type="file" id="photo-input" style="display: none;" accept=".jpeg, .jpg, .png">
-                <div class="person-info" id="person-info-name">
-                    <span id="person-name"></span>
-                    <span class="gender-tag" id="person-gender"></span>
+                <div class="person-header">
+                    <div class="photo-wrapper">
+                        <img alt="портрет" class="person-photo">
+                        <div class="photo-overlay" style="display: none;">Загрузить фото</div>
+                    </div>
+                    <input type="file" id="photo-input" style="display: none;" accept=".jpeg, .jpg, .png">
+                    <div class="person-info" id="person-info-name">
+                        <span id="person-name"></span>
+                        <span class="gender-tag" id="person-gender"></span>
+                    </div>
                 </div>
                 <div class="person-info">
                     <strong>Дата рождения:</strong>
@@ -117,19 +119,19 @@
                     <strong>Место рождения:</strong>
                     <a id="place-birth" target="_blank"></a>
                 </div>
+                <div class="birth-map" id="birth-map" role="button" tabindex="0" title="Открыть на карте" hidden>
+                    <div class="birth-map__canvas"></div>
+                    <div class="birth-map__hint">Открыть на карте</div>
+                </div>
                 <div class="person-info" id="person-info-place-death">
                     <strong>Место смерти:</strong>
                     <span id="place-death"></span>
-
                 </div>
                 <div class="person-info person-info__about">
                     <strong>Общая информация:</strong>
                     <div class="person-info__content">
                         <span id="person-info"></span>
                     </div>
-                </div>
-                <div class="popup_bottom">
-                    <button class="popup_bottom__button">Показать древо</button>
                 </div>
                 <!-- Окно редактирования данных -->
                 <div class="popup_content__edit" style="display: none;">
@@ -161,6 +163,9 @@
                     <div tabindex="0" id="person-info-input"></div>
                 </div>
                 <div class="edit-buttons">
+                    <div class="popup_bottom">
+                        <button class="popup_bottom__button">Показать древо</button>
+                    </div>
                     <button class="edit-button">Редактировать</button>
                     <button class="save-button" style="display: none;">Сохранить</button>
                     <button class="cancel-button" style="display: none;">Отмена</button>

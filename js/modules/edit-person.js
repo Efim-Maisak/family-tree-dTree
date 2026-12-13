@@ -5,6 +5,7 @@ import { changeInfoIsLivingPerson } from "../../utils/changeInfoIsLivingPerson.j
 import applyRoleAccess from "./role-access.js";
 import { createQuill } from "./editor.js";
 import toast from "./toast.js";
+import { updateBirthMap } from "./birth-map.js";
 
 
 let currentPersonId = null;
@@ -27,6 +28,7 @@ const editPerson = (extra, lastClickedNodeTime, pocketBase) => {
     const editBtn = document.querySelector(".edit-button");
     const saveBtn = document.querySelector(".save-button");
     const cancelBtn = document.querySelector(".cancel-button");
+    const birthMapBlock = document.getElementById("birth-map");
 
     if (!quillInstance && document.getElementById("person-info-input")) {
         quillInstance = createQuill("#person-info-input");
@@ -60,6 +62,9 @@ const editPerson = (extra, lastClickedNodeTime, pocketBase) => {
             { input: "person-info-input", key: "information", value: quillInstance.clipboard.dangerouslyPasteHTML(extra.information) },
             { input: "coordinates-input", key: "place_of_birth_coordinates", value: extra.coordinates }
         ];
+
+        // карта: миниатюра места рождения в карточке человека
+        updateBirthMap({ place_of_birth_coordinates: extra.coordinates });
     };
 
     function toggleEditMode(isEditing) {
@@ -67,6 +72,7 @@ const editPerson = (extra, lastClickedNodeTime, pocketBase) => {
             element.style.display = isEditing ? "none" : "flex";
             showTreeBtn.style.display = isEditing ? "none" : "block";
         });
+        birthMapBlock?.classList.toggle("is-editing", isEditing); // прячем миниатюру карты при редактировании
         inputsBlock.style.display = isEditing ? "flex" : "none";
         editBtn.style.display = isEditing ? "none" : "inline-block";
         saveBtn.style.display = isEditing ? "inline-block" : "none";
