@@ -1,7 +1,7 @@
 ![Tree example](assets/treePromo.jpg)
 
 <details>
-<summary><img src="https://img.shields.io/badge/English_version-blue?style=for-the-badge" alt=""> <b>click to expand</b></summary>
+<summary><b>🇬🇧 English version ▶ click to expand</b></summary>
 
 # Family Tree Viewer Application
 
